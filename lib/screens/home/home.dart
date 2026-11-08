@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:my_pharma_guide/models/medicines.dart';
 import 'package:my_pharma_guide/models/my_user.dart';
+import 'package:my_pharma_guide/screens/alarms/alarms.dart';
+import 'package:my_pharma_guide/screens/saved/saved.dart';
 import 'package:my_pharma_guide/screens/settings/settings.dart';
 import 'package:my_pharma_guide/services/auth.dart';
 import 'package:my_pharma_guide/shared/guest_buttons.dart';
@@ -9,9 +11,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:my_pharma_guide/services/database.dart';
 import 'med_list.dart';
 
-class Home extends StatelessWidget {
+class Home extends StatefulWidget {
   const Home({super.key});
 
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
   Future<void> openGoogleMaps(String search) async{
     final Uri googleMapsUrl = Uri.https(
       'www.google.com',
@@ -25,6 +32,14 @@ class Home extends StatelessWidget {
       print('error while opening google maps');
     }
   }
+
+  int selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    MedList(),
+    Saved(),
+    Alarms(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +146,29 @@ class Home extends StatelessWidget {
             ),
           ),
         ),
-        body: MedList(),
+        body: _pages[selectedIndex],
+        bottomNavigationBar: NavigationBar(
+          destinations: [
+            NavigationDestination(
+              icon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.bookmark_outline_rounded),
+              label: 'Saved',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.alarm_sharp),
+              label: 'Alarms',
+            ),
+          ],
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (int index) {
+            setState(() {
+              selectedIndex = index;
+            });
+          },
+        ),
       ),
     );
   }
