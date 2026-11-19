@@ -33,7 +33,7 @@ class _HomeState extends State<Home> {
     }
   }
 
-  int selectedIndex = 0;
+  int _selectedIndex = 0;
 
   final List<Widget> _pages = [
     MedList(),
@@ -57,6 +57,7 @@ class _HomeState extends State<Home> {
       initialData: const [],
       child: Scaffold(
         backgroundColor: Colors.grey[400],
+        extendBody: true,
         appBar: AppBar(
           title: const Text(
             'My Pharma Guide',
@@ -82,7 +83,7 @@ class _HomeState extends State<Home> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Hi, ${displayName}',
+                          'Hi, $displayName',
                           style: TextStyle(
                             fontSize: 20.0,
                             fontWeight: FontWeight.bold,
@@ -146,29 +147,65 @@ class _HomeState extends State<Home> {
             ),
           ),
         ),
-        body: _pages[selectedIndex],
-        bottomNavigationBar: NavigationBar(
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.home),
-              label: 'Home',
+        body: _pages[_selectedIndex],
+        bottomNavigationBar: SafeArea(
+          child: Container(
+            height: 50.0,
+            margin: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 20.0),
+            decoration: BoxDecoration(
+              color: Colors.white70,
+              borderRadius: BorderRadius.circular(50.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 12.0,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.bookmark_outline_rounded),
-              label: 'Saved',
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildNavItem(
+                  index: 0,
+                  filledIcon: Icons.home,
+                  outlinedIcon: Icons.home_outlined,
+                ),
+                _buildNavItem(
+                  index: 1,
+                  filledIcon: Icons.bookmark,
+                  outlinedIcon: Icons.bookmark_border,
+                ),
+                _buildNavItem(
+                  index: 2,
+                  filledIcon: Icons.access_time_filled,
+                  outlinedIcon: Icons.access_time,
+                ),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.alarm_sharp),
-              label: 'Alarms',
-            ),
-          ],
-          selectedIndex: selectedIndex,
-          onDestinationSelected: (int index) {
-            setState(() {
-              selectedIndex = index;
-            });
-          },
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem({
+    required int index,
+    required IconData filledIcon,
+    required IconData outlinedIcon,
+  }) {
+    final bool isSelected = _selectedIndex==index;
+
+    return IconButton(
+      onPressed: () {
+        setState(() {
+          _selectedIndex = index;
+        });
+      },
+      icon: Icon(
+        isSelected ? filledIcon : outlinedIcon,
+        color: Colors.black54,
+        size: 28.0,
       ),
     );
   }
