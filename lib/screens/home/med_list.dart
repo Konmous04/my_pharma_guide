@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:my_pharma_guide/models/medicines.dart';
 import 'package:my_pharma_guide/shared/loading.dart';
 import 'package:provider/provider.dart';
-import 'package:my_pharma_guide/screens/home/med_tile.dart';
+import 'package:my_pharma_guide/shared/med_tile.dart';
 
 class MedList extends StatefulWidget {
   const MedList({super.key});

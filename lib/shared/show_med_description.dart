@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:my_pharma_guide/models/medicines.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:my_pharma_guide/models/my_user.dart';
+import 'package:my_pharma_guide/services/database.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:provider/provider.dart';
 
 void showMedDescription(BuildContext context, Medicines med){
+  final MyUser? user = Provider.of<MyUser?>(context, listen: false);
+  final String? uid = user?.uid;
+  final bool isAnon = user?.isAnonymous ?? true;
+
   showModalBottomSheet(
     context: context,
     builder: (BuildContext context) {
@@ -73,16 +82,52 @@ void showMedDescription(BuildContext context, Medicines med){
                               color: Colors.black87,
                             ),
                           ),
-                          IconButton(
-                            onPressed: () {
+                          StreamBuilder<DocumentSnapshot>(
+                            stream: (uid==null || isAnon) ? null :
+                                FirebaseFirestore.instance
+                                  .collection('users').doc(uid)
+                                  .collection('savedMedicines').doc(med.id).snapshots(),
+                            builder: (context, snapshot) {
+                              final bool isSaved = snapshot.data?.exists ?? false;
 
+                              return IconButton(
+                                onPressed: () async {
+                                  if (uid==null || isAnon) {
+                                    Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Συνδέσου με λογαριασμό για να αποθηκεύσεις φάρμακα.',
+                                        ),
+                                        backgroundColor: Colors.blueGrey,
+                                      )
+                                    );
+                                    return;
+                                  }
+
+                                  await DatabaseService(uid: uid).saveDeleteMedicine(
+                                    medId: med.id,
+                                    name: med.name,
+                                    dosage: med.dosage,
+                                    activeSubstance: med.activeSubstance,
+                                    description: med.description,
+                                    imageURL: med.imageURL,
+                                    isAnon: isAnon,
+                                  );
+
+                                  if (isSaved && context.mounted) {
+                                    Navigator.of(context).pop();
+                                  }
+                                },
+
+                                icon: Icon(
+                                  isSaved ? Icons.bookmark : Icons.bookmark_outline_rounded,
+                                  size: 25.0,
+                                  color: Colors.grey[450],
+                                ),
+                              );
                             },
-                            icon: Icon(
-                              Icons.bookmark_outline_rounded,
-                              size: 25.0,
-                              color: Colors.grey[450],
-                            ),
-                          )
+                          ),
                         ],
                       ),
 

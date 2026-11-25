@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:my_pharma_guide/models/medicines.dart';
-import 'package:my_pharma_guide/screens/home/show_med_description.dart';
+import 'package:my_pharma_guide/shared/show_med_description.dart';
 
 class MedTile extends StatelessWidget {
 

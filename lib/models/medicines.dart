@@ -1,5 +1,6 @@
 class Medicines {
 
+  final String id;
   final String name;
   final String dosage;
   final String activeSubstance;
@@ -7,6 +8,7 @@ class Medicines {
   final String imageURL;
 
   Medicines({
+    required this.id,
     required this.name,
     required this.dosage,
     required this. activeSubstance,

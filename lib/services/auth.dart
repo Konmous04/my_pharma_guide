@@ -1,5 +1,6 @@
   import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_pharma_guide/models/my_user.dart';
+import 'package:my_pharma_guide/services/database.dart';
 
 class AuthService{
 
@@ -47,6 +48,7 @@ class AuthService{
       User? user = result.user;
       if (user!=null){
         await user.updateDisplayName(username);
+        await DatabaseService(uid: user.uid).updateUserData(username, email);
         await user.reload();
         user = _auth.currentUser;
       }
