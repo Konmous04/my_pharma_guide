@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:my_pharma_guide/models/medicines.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:my_pharma_guide/models/my_user.dart';
 import 'package:my_pharma_guide/services/database.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -115,7 +114,7 @@ void showMedDescription(BuildContext context, Medicines med){
                                     isAnon: isAnon,
                                   );
 
-                                  if (isSaved && context.mounted) {
+                                  if (context.mounted) {
                                     Navigator.of(context).pop();
                                   }
                                 },
